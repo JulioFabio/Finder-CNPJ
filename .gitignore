@@ -1,0 +1,41 @@
+# --- Python / FastAPI ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+
+# --- Credenciais e Configurações Locais ---
+# Contém chaves e project IDs do Google Cloud
+config.json
+*.json
+# Caso use chaves de conta de serviço dedicadas
+*.json
+.env
+.env.*
+
+# --- Dados e Arquivos Gerados ---
+# Planilhas baixadas e relatórios de erro
+base_construtoras_sudeste.csv
+relatorio_erro.md
+
+# --- Editores de Código ---
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+pandas
+basedosdados==2.0.3
+db-dtypes

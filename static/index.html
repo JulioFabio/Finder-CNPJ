@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finder CNPJ - Premium Data Extractor</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones premium -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS Estilos -->
+    <link rel="stylesheet" href="style.css">
+    <!-- JS Lógica -->
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Barra Lateral de Configurações -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-database-arrow-up glow-icon"></i>
+                    <span>Finder <span>CNPJ</span></span>
+                </div>
+                <p class="subtitle">Receita Federal Data Extractor</p>
+            </div>
+
+            <div class="sidebar-content">
+                <!-- Google Cloud Configs -->
+                <div class="config-section">
+                    <h3 class="section-title"><i class="fa-brands fa-google-drive"></i> Credenciais Google Cloud</h3>
+                    
+                    <div class="form-group">
+                        <label for="project-id">
+                            Google Project ID 
+                            <span class="tooltip-trigger" data-tooltip="ID do projeto criado no Google Cloud Console. Necessário para cobrança da cota gratuita de 1TB/mês do BigQuery.">
+                                <i class="fa-regular fa-circle-question"></i>
+                            </span>
+                        </label>
+                        <input type="text" id="project-id" placeholder="ex: meu-projeto-cnpj-123" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="credentials-path">
+                            Caminho JSON de Chave de Serviço (Opcional)
+                            <span class="tooltip-trigger" data-tooltip="Se você usa uma conta de serviço dedicada, forneça o caminho completo do arquivo de chave .json local.">
+                                <i class="fa-regular fa-circle-question"></i>
+                            </span>
+                        </label>
+                        <input type="text" id="credentials-path" placeholder="ex: C:\chaves\gcp-key.json">
+                    </div>
+                </div>
+
+                <!-- Filtros Principais -->
+                <div class="config-section">
+                    <h3 class="section-title"><i class="fa-solid fa-sliders"></i> Parâmetros de Filtro</h3>
+
+                    <div class="form-group">
+                        <label for="limit-per-group">
+                            Limite por Grupo CNAE
+                            <span class="tooltip-trigger" data-tooltip="Quantidade máxima de CNPJs a extrair de cada grupo. Padrão: 100.">
+                                <i class="fa-regular fa-circle-question"></i>
+                            </span>
+                        </label>
+                        <input type="number" id="limit-per-group" min="1" max="10000" value="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Região (Estados UF)</label>
+                        <div class="uf-grid">
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="uf" value="SP" checked>
+                                <span class="custom-checkbox">SP</span>
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="uf" value="RJ" checked>
+                                <span class="custom-checkbox">RJ</span>
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="uf" value="MG" checked>
+                                <span class="custom-checkbox">MG</span>
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="uf" value="ES" checked>
+                                <span class="custom-checkbox">ES</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuração de Grupos CNAE -->
+                <div class="config-section">
+                    <h3 class="section-title"><i class="fa-solid fa-tags"></i> Grupos de CNAE</h3>
+                    
+                    <div class="cnae-group-accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion('acc-g41')">
+                                <span>Grupo 41 (Construção)</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </div>
+                            <div class="accordion-body" id="acc-g41">
+                                <textarea id="cnaes-grupo41" rows="2" placeholder="Digite os CNAEs sem pontuação, separados por vírgula.">4120400</textarea>
+                                <small>CNAE Padrão: 4120400 (Construção de edifícios)</small>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion('acc-g42')">
+                                <span>Grupo 42 (Infraestrutura)</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </div>
+                            <div class="accordion-body" id="acc-g42">
+                                <textarea id="cnaes-grupo42" rows="2" placeholder="Digite os CNAEs sem pontuação, separados por vírgula.">4211101, 4213800, 4299599</textarea>
+                                <small>CNAEs de rodovias, ferrovias, redes e outras obras.</small>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion('acc-g43')">
+                                <span>Grupo 43 (Serviços Esp.)</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </div>
+                            <div class="accordion-body" id="acc-g43">
+                                <textarea id="cnaes-grupo43" rows="2" placeholder="Digite os CNAEs sem pontuação, separados por vírgula.">4313400, 4321500, 4330404, 4399199</textarea>
+                                <small>CNAEs de demolição, elétrica, acabamento e fundações.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Catálogo Rápido de CNAEs -->
+                <div class="config-section" style="margin-top: 24px;">
+                    <h3 class="section-title"><i class="fa-solid fa-book-atlas"></i> Catálogo Rápido CNAE</h3>
+                    <div class="catalog-box">
+                        <div class="search-box" style="width: 100%; margin-bottom: 10px; position: relative;">
+                            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 11px;"></i>
+                            <input type="text" id="cnae-catalog-search" placeholder="Pesquisar CNAE..." style="width: 100%; padding: 6px 10px 6px 28px; font-size: 11.5px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: #fff;">
+                        </div>
+                        <div class="cnae-catalog-list" id="cnae-catalog-list">
+                            <div class="cnae-catalog-item" data-search="4120400 construcao de edificios residenciais comerciais">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4120400</span>
+                                    <span class="cnae-item-desc" title="Construção de edifícios em geral">Construção de Edifícios</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4120400', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4120400', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4120400', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4110700 incorporacao de empreendimentos imobiliarios">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4110700</span>
+                                    <span class="cnae-item-desc" title="Incorporação de empreendimentos imobiliários">Incorporação Imobiliária</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4110700', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4110700', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4110700', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4211101 construcao de rodovias e ferrovias">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4211101</span>
+                                    <span class="cnae-item-desc" title="Construção de rodovias e ferrovias">Construção de Rodovias</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4211101', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4211101', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4211101', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4213800 construcao de obras de arte especiais pontes viadutos tuneis">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4213800</span>
+                                    <span class="cnae-item-desc" title="Construção de obras de arte especiais (pontes, viadutos, túneis)">Pontes, Viadutos, Túneis</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4213800', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4213800', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4213800', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4299599 outras obras de engenharia civil nao especificadas infraestrutura esportiva">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4299599</span>
+                                    <span class="cnae-item-desc" title="Outras obras de engenharia civil não especificadas">Outras Obras Civis</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4299599', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4299599', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4299599', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4313400 obras de terraplenagem e movimentacao de terra solo">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4313400</span>
+                                    <span class="cnae-item-desc" title="Obras de terraplenagem">Obras de Terraplenagem</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4313400', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4313400', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4313400', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4321500 instalacao e manutencao eletrica residencial comercial industrial">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4321500</span>
+                                    <span class="cnae-item-desc" title="Instalação e manutenção elétrica">Instalações Elétricas</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4321500', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4321500', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4321500', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4330404 servicos de pintura em edificacoes em geral acabamento">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4330404</span>
+                                    <span class="cnae-item-desc" title="Serviços de pintura em edificações em geral">Pintura e Acabamento</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4330404', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4330404', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4330404', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4311800 demolicao de edificios e outras estruturas">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4311800</span>
+                                    <span class="cnae-item-desc" title="Demolição de edifícios e outras estruturas">Demolição e Desmonte</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4311800', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4311800', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4311800', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4391600 obras de fundacoes e estacas construcao">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4391600</span>
+                                    <span class="cnae-item-desc" title="Obras de fundações">Fundações e Estacas</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4391600', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4391600', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4391600', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                            <div class="cnae-catalog-item" data-search="4399199 servicos especializados para construcao nao especificados fundacoes">
+                                <div class="cnae-item-info">
+                                    <span class="cnae-item-code">4399199</span>
+                                    <span class="cnae-item-desc" title="Serviços especializados para construção não especificados">Serviços Especializados</span>
+                                </div>
+                                <div class="cnae-item-actions">
+                                    <button onclick="addCnaeToGroup('4399199', 'G41')" class="btn-add bg-indigo" title="Adicionar ao Grupo 41">+41</button>
+                                    <button onclick="addCnaeToGroup('4399199', 'G42')" class="btn-add bg-cyan" title="Adicionar ao Grupo 42">+42</button>
+                                    <button onclick="addCnaeToGroup('4399199', 'G43')" class="btn-add bg-emerald" title="Adicionar ao Grupo 43">+43</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação Principais -->
+            <div class="sidebar-footer">
+                <button id="btn-save-config" class="btn btn-secondary">
+                    <i class="fa-solid fa-floppy-disk"></i> Salvar Parâmetros
+                </button>
+                <button id="btn-start" class="btn btn-primary">
+                    <i class="fa-solid fa-play"></i> Iniciar Extração
+                </button>
+            </div>
+        </aside>
+
+        <!-- Painel Principal de Monitoramento e Resultados -->
+        <main class="main-panel">
+            <!-- Barra Superior do Dashboard -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1>Painel de Controle de Extração</h1>
+                    <p class="description">Extração inteligente e higienização automática prontas.</p>
+                </div>
+                <div class="header-right">
+                    <div id="status-badge" class="status-badge status-idle">
+                        <span class="pulse-dot"></span>
+                        <span class="status-text">Ocioso</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Cards de Métricas Rápidas -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon bg-indigo"><i class="fa-solid fa-building"></i></div>
+                    <div class="metric-info">
+                        <h4 class="metric-title">Total Processado</h4>
+                        <p id="metric-total-rows" class="metric-value">0</p>
+                        <p class="metric-desc">Empresas prontas no CSV</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon bg-cyan"><i class="fa-solid fa-code-fork"></i></div>
+                    <div class="metric-info">
+                        <h4 class="metric-title">Filtro de CNAEs</h4>
+                        <p id="metric-cnae-count" class="metric-value">8</p>
+                        <p class="metric-desc">Códigos ativos mapeados</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon bg-emerald"><i class="fa-solid fa-check-double"></i></div>
+                    <div class="metric-info">
+                        <h4 class="metric-title">Filtros de Qualidade</h4>
+                        <p class="metric-value">100%</p>
+                        <p class="metric-desc">Ativas no Sudeste</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de Acompanhamento (Terminal e Progresso) -->
+            <section class="console-section card">
+                <div class="card-header">
+                    <div class="header-title">
+                        <i class="fa-solid fa-terminal text-cyan"></i>
+                        <h3>Console de Logs em Tempo Real</h3>
+                    </div>
+                    <div id="loading-spinner" class="spinner" style="display: none;"></div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar-wrapper">
+                        <div id="progress-bar" class="progress-bar" style="width: 0%;"></div>
+                    </div>
+                    <span id="progress-text" class="progress-text">0%</span>
+                </div>
+
+                <!-- Console Físico de Logs -->
+                <div class="terminal-wrapper">
+                    <div class="terminal-header">
+                        <div class="dots">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                        </div>
+                        <span class="terminal-title">bash - basedosdados@bigquery</span>
+                        <button id="btn-clear-logs" class="btn-clear-logs" title="Limpar Logs"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                    <div id="terminal-logs" class="terminal-body">
+                        <div class="log-line system-msg">[SISTEMA] Aguardando início do processo. Preencha seu Google Project ID na barra lateral e clique em "Iniciar Extração".</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de Resultados / Pré-visualização -->
+            <section class="results-section card">
+                <div class="card-header results-header">
+                    <div class="header-title">
+                        <i class="fa-solid fa-table text-emerald"></i>
+                        <h3>Pré-visualização dos Dados Extraídos</h3>
+                    </div>
+                    <div class="actions">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="table-search" placeholder="Buscar na tabela..." disabled>
+                        </div>
+                        <button id="btn-download" class="btn btn-success" disabled>
+                            <i class="fa-solid fa-file-excel"></i> Baixar CSV para Odoo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabela Responsiva -->
+                <div class="table-wrapper">
+                    <table id="preview-table">
+                        <thead>
+                            <tr>
+                                <th>CNPJ</th>
+                                <th>Razão Social</th>
+                                <th>Nome Fantasia</th>
+                                <th>CNAE</th>
+                                <th>Logradouro</th>
+                                <th>Bairro</th>
+                                <th>Cidade</th>
+                                <th>UF</th>
+                                <th>E-mail</th>
+                                <th>Telefone</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <tr class="empty-row">
+                                <td colspan="10">Nenhum dado extraído ainda. Os dados coletados aparecerão aqui.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Rodapé Institucional com Marca Autor -->
+            <footer class="app-footer">
+                <span>Powered by <span class="footer-author">Clovis Guimarães</span></span>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>
